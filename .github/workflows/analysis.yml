@@ -1,0 +1,25 @@
+name: Validate historical climate analysis
+on:
+  push:
+    branches: [main, 'portfolio/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-analysis.txt
+      - run: python -m unittest -v test_climate_trends
+      - run: python climate_trends.py
+      - run: python review_charts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-climate-analysis
+          path: results/
+          if-no-files-found: error
