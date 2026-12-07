@@ -74,7 +74,7 @@ def run(path=SOURCE,out=ROOT/"results"):
     report={"data":q,"source_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"country_days":len(d),"country_days_multiple_rows":int(d.source_rows.gt(1).sum()),
             "monthly_observations":len(m),"eligible_months":int(m["mean"].notna().sum()),"primary_trends":primary,"strict_95_percent_coverage_trends":strict}
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
-    plt.rcParams.update({"axes.spines.top":False,"axes.spines.right":False,"font.size":10})
+    plt.rcParams.update({"axes.spines.top":False,"axes.spines.right":False,"font.size":10,"figure.facecolor":"#faf8f4","axes.facecolor":"#faf8f4","axes.prop_cycle":plt.cycler(color=["#365d83","#af4d37","#897257","#253443","#8e7795"])})
     fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True)
     for name,g in y.groupby("COUNTRY",observed=True):
         v=g.set_index("year").anomaly.reindex(range(int(y.year.min()),int(y.year.max())+1))
@@ -82,20 +82,20 @@ def run(path=SOURCE,out=ROOT/"results"):
     ax.axhline(0,color="#777",lw=1);ax.set(title="Annual temperature anomalies relative to 1981–2010",xlabel="Year",ylabel="Anomaly (source units)");ax.legend(ncol=2)
     fig.savefig(out/"annual_anomalies.png",dpi=160);plt.close(fig)
     coverage=m.groupby(["COUNTRY","year"],observed=True)["mean"].count().unstack("year").reindex(columns=range(int(y.year.min()),int(y.year.max())+1)).fillna(0)
-    fig,ax=plt.subplots(figsize=(12,4.5),constrained_layout=True);im=ax.imshow(coverage.to_numpy(),aspect="auto",vmin=0,vmax=12,cmap="viridis")
+    fig,ax=plt.subplots(figsize=(12,4.5),constrained_layout=True);im=ax.imshow(coverage.to_numpy(),aspect="auto",vmin=0,vmax=12,cmap="cividis")
     ax.set_yticks(range(len(coverage)),coverage.index);ticks=list(range(0,len(coverage.columns),5));ax.set_xticks(ticks,[str(coverage.columns[i]) for i in ticks]);fig.colorbar(im,ax=ax,label="Eligible months (0–12)");ax.set(title="Monthly temperature coverage by country and year",xlabel="Year")
     fig.savefig(out/"coverage.png",dpi=160);plt.close(fig)
     fig,ax=plt.subplots(figsize=(9,4.5),constrained_layout=True)
     eligible=[r for r in primary if r["slope_per_decade"] is not None]
     if eligible:
-        ax.barh([r["country"] for r in eligible],[r["slope_per_decade"] for r in eligible],color="#267568")
+        ax.barh([r["country"] for r in eligible],[r["slope_per_decade"] for r in eligible],color="#365d83")
     else:ax.text(.5,.5,"No eligible trends",ha="center",transform=ax.transAxes)
     ax.axvline(0,color="#777",lw=1);ax.set(title="Descriptive Theil–Sen slopes",xlabel="Recorded temperature anomaly units per decade")
     fig.savefig(out/"trend_slopes.png",dpi=160);plt.close(fig)
     fig,ax=plt.subplots(figsize=(10,5),constrained_layout=True)
     names=[r["country"] for r in primary]
     x=np.arange(len(names));a_counts=[r["eligible_years"] for r in primary];b_counts=[r["eligible_years"] for r in strict]
-    ax.bar(x-.18,a_counts,.36,label="80% daily coverage",color="#267568");ax.bar(x+.18,b_counts,.36,label="95% daily coverage",color="#a0ada4")
+    ax.bar(x-.18,a_counts,.36,label="80% daily coverage",color="#365d83");ax.bar(x+.18,b_counts,.36,label="95% daily coverage",color="#cdbda6")
     ax.set_xticks(x,names);ax.set(title="Sensitivity of eligible annual anomalies to monthly coverage",ylabel="Years with all 12 eligible anomalies");ax.legend()
     fig.savefig(out/"coverage_sensitivity.png",dpi=160);plt.close(fig)
     print(json.dumps(report,indent=2,allow_nan=False))

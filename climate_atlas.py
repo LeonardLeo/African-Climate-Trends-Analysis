@@ -128,7 +128,8 @@ def figures(p, out):
                 ax.scatter(b,i,marker="s",color=red,s=45,zorder=4)
                 ax.text(max(a,b)+.035,i,f'{r["n"]} yrs',va="center",fontsize=9)
         ax.set_yticks(x,countries);ax.set_ylim(len(countries)-.5,-.5);ax.axvline(0,color="#9a9083",lw=1)
-        ax.set_xlim(-.15,max(.95,max([max(r["slope80"],r["slope95"]) for r in p["matched"] if r["slope80"] is not None],default=.8)+.17))
+        slopes=[v for r in p["matched"] for v in (r["slope80"],r["slope95"]) if v is not None]
+        ax.set_xlim(min(-.15,min(slopes,default=0)-.12),max(.95,max(slopes,default=.8)+.17))
         ax.set_xlabel("Recorded anomaly units per decade");ax.grid(axis="x",color="#e2ddd4");ax.set_axisbelow(True)
         ax.spines["left"].set_visible(False);ax.tick_params(axis="y",length=0)
         from matplotlib.lines import Line2D

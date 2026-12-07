@@ -27,6 +27,12 @@ with sync_playwright() as pw:
             shot=page.screenshot(full_page=True,type="jpeg",quality=85)
             (root/f"{name}_{threshold}.jpg").write_bytes(shot)
             emit(f"{name}_{threshold}",shot)
+        page.locator("#month-detail summary").click()
+        page.locator("#detail-year").select_option(str(p["years"][-1]))
+        expect(page.locator("#detail-rows tr")).to_have_count(12)
+        expect(page.locator("#detail-rows tr").first.locator("td").first).to_have_text("Jan")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        assert not errors,errors
         page.close()
     b.close()
 for n in ("atlas-annual","atlas-coverage","atlas-sensitivity"):
