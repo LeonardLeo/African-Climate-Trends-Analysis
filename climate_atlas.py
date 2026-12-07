@@ -76,7 +76,7 @@ def figures(p, out):
                          "axes.labelcolor":ink,"axes.spines.top":False,"axes.spines.right":False,
                          "figure.facecolor":"#faf8f4","axes.facecolor":"#faf8f4"}):
         fig, axes = plt.subplots(len(countries),1,figsize=(11,8),sharex=True,sharey=True)
-        fig.subplots_adjust(left=.19,right=.96,top=.79,bottom=.11,hspace=.20)
+        fig.subplots_adjust(left=.24,right=.94,top=.79,bottom=.11,hspace=.30)
         fig.text(.05,.95,"AFRICAN CLIMATE RECORDS  /  1980–2023",fontsize=10,weight="bold",color="#6a625a")
         fig.text(.05,.89,"Annual departures from the reference period",fontsize=24,weight="bold")
         fig.text(.05,.845,"1981–2010 monthly reference means · at least 80% daily coverage · all 12 months required",fontsize=10)
@@ -85,22 +85,24 @@ def figures(p, out):
         for ax,c in zip(axes,countries):
             g=p["thresholds"]["80"][c]
             v=np.array([np.nan if t is None else t for t in g["annual"]])
+            for year,value in zip(years,v):
+                if np.isnan(value):ax.axvspan(year-.42,year+.42,color="#e7dfd4",zorder=0)
             ax.axhline(0,color="#a19c94",lw=.8)
             ax.bar(years,v,width=.82,color=[red if x>=0 else blue for x in v])
             ax.set_ylim(-limit,limit);ax.set_xlim(years[0]-.5,years[-1]+.5)
-            ax.text(-.025,.50,c,transform=ax.transAxes,ha="right",va="center",weight="bold")
-            ax.text(.99,.80,f'{g["eligible_years"]} eligible years',transform=ax.transAxes,ha="right",fontsize=9)
+            ax.text(-.10,.50,c,transform=ax.transAxes,ha="right",va="center",weight="bold")
+            ax.text(.99,1.02,f'{g["eligible_years"]} eligible years',transform=ax.transAxes,ha="right",fontsize=9,va="bottom")
             if not g["eligible_years"]:ax.text(.50,.4,"No eligible annual anomalies",ha="center",transform=ax.transAxes,color="#71685f")
             ax.grid(axis="y",color="#e2ddd4",lw=.6);ax.set_axisbelow(True)
             for spine in ("left","bottom"):ax.spines[spine].set_visible(False)
             ax.tick_params(length=0,labelsize=9)
         axes[-1].set_xticks(years[::5])
-        fig.text(.05,.045,"Recorded temperature anomaly, in unverified source units. Blank years have no eligible annual anomaly.",fontsize=9)
+        fig.text(.05,.045,"Recorded temperature anomaly, in unverified source units. Pale columns have no eligible annual anomaly.",fontsize=9)
         fig.savefig(out/"atlas-annual.png",dpi=160);plt.close(fig)
         fig,ax=plt.subplots(figsize=(11,5.2))
         fig.subplots_adjust(left=.16,right=.95,top=.71,bottom=.22)
         fig.text(.05,.94,"RECORD COMPLETENESS",fontsize=10,weight="bold",color="#6a625a")
-        fig.text(.05,.86,"How many months can each year support?",fontsize=24,weight="bold")
+        fig.text(.05,.86,"Months with sufficient daily observations",fontsize=24,weight="bold")
         fig.text(.05,.80,"Months with at least 80% of days reporting an average temperature.",fontsize=11)
         counts=np.array([[sum(v is not None and v>=.8 for v in row) for row in p["coverage"][c]] for c in countries])
         colors=["#eeeae2","#ded3c3","#b9a48a","#897257","#344b61"]
@@ -113,28 +115,34 @@ def figures(p, out):
         fig.text(.05,.035,"Zero includes years with no recorded days. Reference-period eligibility is assessed separately.",fontsize=9)
         fig.savefig(out/"atlas-coverage.png",dpi=160);plt.close(fig)
         fig,ax=plt.subplots(figsize=(11,5.1))
-        fig.subplots_adjust(left=.17,right=.91,top=.73,bottom=.17)
+        fig.subplots_adjust(left=.19,right=.94,top=.71,bottom=.18)
         fig.text(.05,.94,"COVERAGE SENSITIVITY",fontsize=10,weight="bold",color="#6a625a")
-        fig.text(.05,.86,"Trend estimates on the same years",fontsize=24,weight="bold")
-        fig.text(.05,.80,"Theil–Sen slopes, calculated separately for the two thresholds on their common eligible years.",fontsize=10)
+        fig.text(.05,.86,"What changes when incomplete years are dropped",fontsize=22,weight="bold")
+        fig.text(.05,.80,"Full 80% series compared with the 80% series restricted to years also eligible at 95%.",fontsize=10)
         x=np.arange(len(countries))
+        slopes=[]
         for i,r in enumerate(p["matched"]):
-            if r["slope80"] is None:
-                ax.text(.02,i,"Insufficient common years",transform=ax.get_yaxis_transform(),va="center",fontsize=10,color="#71685f")
+            original=p["thresholds"]["80"][r["country"]]["slope_per_decade"]
+            restricted=r["slope80"]
+            if original is not None:
+                slopes.append(original)
+                ax.scatter(original,i,facecolor="#faf8f4",edgecolor=blue,s=86,linewidth=1.8,zorder=3)
+            if restricted is not None:
+                slopes.append(restricted)
+                ax.plot([original,restricted],[i,i],color="#9a9083",lw=2,zorder=2)
+                ax.scatter(restricted,i,marker="s",color=red,s=40,zorder=4)
+                ax.text(max(original,restricted)+.035,i,f'{r["n"]} common yrs',va="center",fontsize=9)
+            elif original is not None:
+                ax.text(original+.035,i,"No common years",va="center",fontsize=9,color="#71685f")
             else:
-                a,b=r["slope80"],r["slope95"]
-                ax.plot([a,b],[i,i],color="#9a9083",lw=2)
-                ax.scatter(a,i,facecolor="#faf8f4",edgecolor=blue,s=85,linewidth=1.8,zorder=3)
-                ax.scatter(b,i,marker="s",color=red,s=45,zorder=4)
-                ax.text(max(a,b)+.035,i,f'{r["n"]} yrs',va="center",fontsize=9)
+                ax.text(.02,i,"No eligible trend",transform=ax.get_yaxis_transform(),va="center",fontsize=10,color="#71685f")
         ax.set_yticks(x,countries);ax.set_ylim(len(countries)-.5,-.5);ax.axvline(0,color="#9a9083",lw=1)
-        slopes=[v for r in p["matched"] for v in (r["slope80"],r["slope95"]) if v is not None]
-        ax.set_xlim(min(-.15,min(slopes,default=0)-.12),max(.95,max(slopes,default=.8)+.17))
+        ax.set_xlim(min(-.15,min(slopes,default=0)-.12),max(.95,max(slopes,default=.8)+.2))
         ax.set_xlabel("Recorded anomaly units per decade");ax.grid(axis="x",color="#e2ddd4");ax.set_axisbelow(True)
         ax.spines["left"].set_visible(False);ax.tick_params(axis="y",length=0)
         from matplotlib.lines import Line2D
-        ax.legend(handles=[Line2D([0],[0],marker="o",color="none",markerfacecolor="#faf8f4",markeredgecolor=blue,label="80%"),Line2D([0],[0],marker="s",color="none",markerfacecolor=red,markeredgecolor=red,label="95%")],loc="lower right",bbox_to_anchor=(1,1.02),ncol=2,frameon=False)
-        fig.text(.05,.045,"At least ten common years required. Reference means are recalculated at each threshold; no national warming rate is inferred.",fontsize=9)
+        ax.legend(handles=[Line2D([0],[0],marker="o",linestyle="none",markerfacecolor="#faf8f4",markeredgecolor=blue,label="All 80% years"),Line2D([0],[0],marker="s",linestyle="none",markerfacecolor=red,markeredgecolor=red,label="Common years only")],loc="lower right",bbox_to_anchor=(1,1.02),ncol=2,frameon=False)
+        fig.text(.05,.045,"At least ten years required for a slope. On common years, changing the monthly reference means adds a constant to annual anomalies.",fontsize=9)
         fig.savefig(out/"atlas-sensitivity.png",dpi=160);plt.close(fig)
 
 

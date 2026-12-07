@@ -23,5 +23,6 @@ class AtlasTests(unittest.TestCase):
             r=next(r for r in p["matched"] if r["country"]==c)
             eligible=[y for i,y in enumerate(p["years"]) if all(p["thresholds"][k][c]["annual"][i] is not None for k in ("80","95"))]
             self.assertEqual(r["years"],eligible)
+            if r["slope80"] is not None:self.assertAlmostEqual(r["slope80"],r["slope95"],places=10)
         self.assertNotIn("__DATA__",render(p))
 if __name__=="__main__":unittest.main()
