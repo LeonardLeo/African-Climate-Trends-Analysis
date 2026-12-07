@@ -1,39 +1,37 @@
-# Comprehensive Analysis of Temperature Trends in Select African Nations (1980–2023)
+# African Climate Trends Analysis
 
-## Project Overview
+An investigation of historical daily temperature records from selected African countries. It examines changes in recorded temperature anomalies, monthly reporting coverage and the sensitivity of estimated trends to missing observations.
 
-This project conducts an in-depth analysis of daily temperature fluctuations—minimum, maximum, and average—across five African countries: Egypt, Tunisia, Cameroon, Senegal, and Angola, spanning the years 1980 to 2023. By examining this extensive dataset, the study aims to identify trends, patterns, and anomalies in temperature changes over time, providing valuable insights into regional climate dynamics.
+## Data and methodology
 
-## Dataset
+The original `Africa_climate_change.csv` contains dates, country labels, precipitation and minimum, maximum and average temperature fields. The analysis does not assume a temperature unit or an upstream licence without source documentation. Multiple records share a country and date, and there is no station identifier or geographic weight. Consequently, the daily calculation is the arithmetic mean of available recorded averages, not an area-weighted national temperature estimate.
 
-The dataset encompasses daily temperature records for the specified countries over a 43-year period. Each entry includes:
+The pipeline checks dates, country labels and numeric values, and audits inconsistent minimum, maximum and average values. It retains repeated rows because their station identity cannot be established. Each available day contributes equally to its monthly average; months require at least 80% of calendar days to have a reported daily mean. Monthly anomalies use a country- and calendar-month-specific 1981–2010 reference mean, requiring at least 15 eligible reference years. Annual anomalies require all twelve monthly anomalies. Theil–Sen slopes are descriptive, with a separate 95% monthly coverage sensitivity analysis.
 
-- **Date:** The specific day of the recorded temperatures.
-- **Minimum Temperature:** The lowest temperature recorded on that day.
-- **Maximum Temperature:** The highest temperature recorded on that day.
-- **Average Temperature:** The mean temperature calculated for that day.
+The results cannot establish national warming rates independently of station coverage or sampling changes. No future climate projections are made.
 
-## Tools and Technologies
+## Run
 
-- **Programming Language:** Python
-- **Libraries Used:**
-  - `pandas` for data manipulation and analysis
-  - `matplotlib` and `seaborn` for data visualization
-  - `numpy` for numerical computations
-  - `statsmodels` for time series analysis
+```bash
+python -m pip install -r requirements-analysis.txt
+python -m unittest -v test_climate_trends
+python climate_trends.py
+```
 
-## Implications
+The workflow writes monthly coverage, monthly and annual anomalies, source fingerprint, trend estimates and four figures to `results/`. The original scripts and charts remain available.
 
-The analysis provides evidence of climate variability and change in the selected African nations. These findings can inform policymakers, environmentalists, and stakeholders in developing targeted strategies for climate adaptation and mitigation. Understanding temperature trends is crucial for sectors such as agriculture, water resources, and public health.
+## Verified findings
 
-## Limitations
+The [original-data execution](https://github.com/LeonardLeo/African-Climate-Trends-Analysis/actions/runs/47805534081) processed 464,815 records across Angola, Cameroon, Egypt, Senegal and Tunisia, from 1 January 1980 to 23 August 2023. Of 70,823 observed country-days, 62,885 had multiple source rows. Average temperature was missing on 6,376 source rows, and six additional averages outside recorded bounds were excluded. The primary coverage threshold retained 2,212 of 2,418 observed country-months.
 
-- **Data Quality:** Potential inaccuracies in historical temperature recordings.
-- **Geographical Coverage:** Analysis limited to five countries; results may not be generalizable to the entire continent.
-- **External Factors:** The study does not account for external influences such as urbanization or deforestation that may affect local temperatures.
+| Country | Eligible years (80%) | Slope per decade (source units) | Eligible years (95%) | Slope (95%) |
+| --- | ---: | ---: | ---: | ---: |
+| Angola | 0 | — | 0 | — |
+| Cameroon | 21 | −0.0283 | 0 | — |
+| Egypt | 43 | 0.6996 | 42 | 0.7180 |
+| Senegal | 43 | 0.2032 | 39 | 0.2130 |
+| Tunisia | 43 | 0.7246 | 40 | 0.6999 |
 
-## Future Work
+The three more complete series show positive descriptive slopes under both coverage choices. Cameroon cannot support the stricter analysis and Angola lacks sufficient reference-month coverage for annual anomalies. These are trends in the available observations, not independently validated national climate trends. The source units and station composition remain unverified; no conversion or national warming-rate claim is made. The partial final year does not qualify for the annual analysis.
 
-- **Expanded Analysis:** Incorporate additional climatic variables like precipitation and humidity for a more comprehensive climate assessment.
-- **Predictive Modeling:** Develop models to forecast future temperature trends based on historical data.
-- **Broader Scope:** Extend the study to include more African countries for a continental perspective.
+Three automated tests passed, including checks of calendar coverage, equal day weighting and baseline eligibility. The [generated figures and data tables](https://github.com/LeonardLeo/African-Climate-Trends-Analysis/actions/runs/47805534081/artifacts/16053131564) record the initial verified execution.
