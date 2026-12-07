@@ -15,9 +15,12 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements-analysis.txt
-      - run: python -m unittest -v test_climate_trends
+      - run: python -m unittest -v test_climate_trends test_climate_atlas
       - run: python climate_trends.py
-      - run: python review_charts.py
+      - run: python climate_atlas.py
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser_atlas.py
       - uses: actions/upload-artifact@v4
         with:
           name: historical-climate-analysis
