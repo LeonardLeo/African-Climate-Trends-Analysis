@@ -1,8 +1,6 @@
 # African Climate Trends Analysis
 
-The original analysis looked at temperature fluctuations in Tunisia and Cameroon between 1980 and 2023, along with changes in the distribution of temperatures in Senegal. It was one of my earlier projects using pandas and Matplotlib.
-
-When I returned to the dataset, I wanted to see how the amount of missing data affected the comparisons. I extended the analysis to all five countries in the file and used the available observations to calculate monthly and annual temperature anomalies.
+I looked at temperature fluctuations across five African countries between 1980 and 2023, with particular attention to Tunisia, Cameroon and Senegal. I wanted to see how the amount of missing data affected the comparisons, so I used the available observations to calculate monthly and annual temperature anomalies.
 
 ## Temperature records from 1980 to 2023
 
@@ -80,6 +78,6 @@ python climate_atlas.py
 
 Open `results/atlas.html` in a browser. The atlas works offline and does not require an API key.
 
-The scripts also save the monthly coverage, monthly and annual anomalies, trend estimates, source fingerprint, atlas data and analytical figures to `results/`. The original [analysis script](model.py) and historical Cameroon and Tunisia charts remain in the repository.
+The scripts also save the monthly coverage, monthly and annual anomalies, trend estimates, source fingerprint, atlas data and analytical figures to `results/`. The [temperature analysis script](model.py) also examines temperature fluctuations in Cameroon and Tunisia and the distribution of temperatures in Senegal.
 
 All five tests and the desktop and mobile browser checks passed in the [validation run](https://github.com/LeonardLeo/African-Climate-Trends-Analysis/actions/runs/47918656614). The seven images above were produced in that run.
